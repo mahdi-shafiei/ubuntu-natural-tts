@@ -14,7 +14,7 @@ version, your desktop (GNOME, KDE, ...) and session type
 ```bash
 git clone https://github.com/mahdi-shafiei/ubuntu-natural-tts.git
 cd ubuntu-natural-tts
-uv sync --python 3.12 --extra dev
+uv sync --locked --python 3.12 --extra dev
 uv run pre-commit install
 ```
 
@@ -23,7 +23,7 @@ Run the checks:
 ```bash
 uv run pre-commit run --all-files                  # everything CI runs
 uv run pytest                                      # unit tests + coverage gate
-dbus-run-session -- uv run pytest -m integration   # real gsettings/GNOME schemas
+dbus-run-session -- uv run pytest -m integration --no-cov   # real gsettings/GNOME schemas
 ```
 
 The unit tests need no audio hardware, Kokoro model or desktop session.
