@@ -6,7 +6,7 @@ use a modern neural voice instead of the robotic default. Everything runs
 locally: no account, no cloud, no text leaves your machine.
 
 [![CI](https://github.com/mahdi-shafiei/ubuntu-natural-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/mahdi-shafiei/ubuntu-natural-tts/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/mahdi-shafiei/ubuntu-natural-tts/blob/main/LICENSE)
 ![Ubuntu 24.04+](https://img.shields.io/badge/Ubuntu-24.04%2B-E95420?logo=ubuntu&logoColor=white)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)
 
@@ -56,7 +56,7 @@ https://github.com/user-attachments/assets/07156e2c-69fa-446a-9be4-e507cbc39142
 | **Runs on** | Any CPU | Any CPU, faster than real time | CPU; NVIDIA GPU optional |
 | **Model size** | None | About 110 MB per voice | 82M parameters |
 | **License** | GPL-3.0 | GPL-3.0 engine; voice license varies | Apache-2.0 |
-| **Listen** | [espeak.mp3](docs/samples/espeak.mp3) | [piper.mp3](docs/samples/piper.mp3) | [kokoro.mp3](docs/samples/kokoro.mp3) |
+| **Listen** | [espeak.mp3](https://github.com/mahdi-shafiei/ubuntu-natural-tts/blob/main/docs/samples/espeak.mp3) | [piper.mp3](https://github.com/mahdi-shafiei/ubuntu-natural-tts/blob/main/docs/samples/piper.mp3) | [kokoro.mp3](https://github.com/mahdi-shafiei/ubuntu-natural-tts/blob/main/docs/samples/kokoro.mp3) |
 
 ## Features
 
@@ -376,13 +376,15 @@ voices.
 
 | Command | Purpose |
 |---|---|
-| `natural-tts setup` | Configure services, Speech Dispatcher and hotkeys; install the MathCAT helper |
+| `natural-tts setup [--no-hotkeys] [--helper-source DIR]` | Configure services, Speech Dispatcher and hotkeys; install the MathCAT helper (`--no-hotkeys` skips GNOME shortcuts; `--helper-source DIR` builds from a local Cargo checkout if download fails) |
 | `natural-tts apply` | Apply `settings.toml` and restart services |
 | `natural-tts doctor` | Check every component and print fixes |
 | `natural-tts read selection` / `read clipboard` | Read aloud (what the hotkeys run) |
 | `natural-tts say "text"` | Read text, or stdin, aloud |
 | `natural-tts stop` | Stop reading |
 | `natural-tts teardown` | Remove services, config changes and hotkeys |
+| `natural-tts --version` | Print the installed version |
+| `./install.sh [--gpu] [--no-hotkeys] [--no-setup]` | Install packages, Python environment and models (`--gpu` for CUDA PyTorch; `--no-hotkeys` skips GNOME shortcuts; `--no-setup` installs files without configuring desktop services) |
 | `./install.sh --uninstall` | Remove everything except settings |
 
 ## Troubleshooting
@@ -407,13 +409,13 @@ Each failing check prints the command that fixes it. Common cases:
 | Hotkeys gone from Settings > Keyboard | `doctor` reports them missing; `natural-tts setup` adds them back without touching anything else. |
 | "daemon is not running or still starting" right after an upgrade | `setup` restarts the daemon and the old socket file lingers for a few seconds. Wait for `natural-tts ready` in `journalctl --user -u natural-tts-kokoro.service`, then try again. |
 | A number, unit, date or abbreviation is read in a way you do not want | The reading rules are plain code in `src/natural_tts/reading/`; `reading.enabled = false` in `settings.toml` restores the raw reading, and `reading.citations = "read"` says citation markers. Open an issue with the sentence and what you expected. |
-| A name or term is mispronounced | Add it to `~/.config/natural-tts/lexicon.toml` (see [Configuration](#configuration)) and run `natural-tts apply`. Company and product names are read by the engine as written, so an entry with `match = "exact"` and the phonemes (or `words`) fixes one name without touching others. |
+| A name or term is mispronounced | Add it to `~/.config/natural-tts/lexicon.toml` (see [Configuration](https://github.com/mahdi-shafiei/ubuntu-natural-tts#configuration)) and run `natural-tts apply`. Company and product names are read by the engine as written, so an entry with `match = "exact"` and the phonemes (or `words`) fixes one name without touching others. |
 | A company name is spelled letter by letter, or an acronym is read as a word | Four-letter-and-longer capital runs are the engine's call: it spells what it does not know (TSMC, ASML) and reads the words it knows (NASA, COVID). Add an entry with `words` or phonemes for the exceptions (`SUSE`, `WHOOP` are packaged). Two- and three-letter runs are always spelled unless listed as words. |
 | A table is read cell by cell with its headers and you would rather hear less | Every cell is read as "Column: value." so that long and wide tables stay followable; the caption and the shape come first and "End of table" closes it. There is no setting to shorten it yet; open an issue with the table. |
 | Code is read with too much or too little punctuation | `reading.code_level` is 1 (operators only), 2 (adds brackets, separators and indentation) or 3 (every symbol). |
 | A web page's headings and lists are read as one paragraph | Only Firefox puts the selection's HTML on the clipboard; Chromium-based browsers hand over plain text, so structure is recognised there only from Markdown markers. Copying with <kbd>Ctrl</kbd>+<kbd>C</kbd> and pressing <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> can help, since the copy clipboard often carries HTML. |
 | A formula is read as a jumble of words, or `doctor` says the Math helper is missing | `natural-tts apply` downloads the release's MathCAT helper (`~/.local/share/natural-tts/bin/natural-tts-mathcat`). Offline, or on a platform without a binary, build it: `natural-tts setup --helper-source /path/to/clone/helper/mathcat` (needs `cargo`). Until then formulas are read as words. |
-| A formula is spoken in a way you do not want | `reading.math_style = "simplespeak"` is shorter; see the known limits under [FAQ](#faq). Formulas with unbalanced delimiters are read as words. "Divides" for a conditional bar, "cap p" or "raised to the … power" mean a helper or package older than the current release: run `natural-tts apply`. |
+| A formula is spoken in a way you do not want | `reading.math_style = "simplespeak"` is shorter; see the known limits under [FAQ](https://github.com/mahdi-shafiei/ubuntu-natural-tts#faq). Formulas with unbalanced delimiters are read as words. "Divides" for a conditional bar, "cap p" or "raised to the … power" mean a helper or package older than the current release: run `natural-tts apply`. |
 | Upgrading left the old behaviour running | `./install.sh` restarts the services; `natural-tts apply` does too. |
 
 Logs: `journalctl --user -u natural-tts-kokoro.service` and
@@ -445,7 +447,7 @@ clipboard` and `natural-tts stop` in your keyboard settings. The installer
 uses apt; other distributions need the equivalent packages.
 
 **Can I use a different voice or language?**
-Yes, see [Configuration](#configuration).
+Yes, see [Configuration](https://github.com/mahdi-shafiei/ubuntu-natural-tts#configuration).
 
 **Why does it say "Figure three" when the text says "Fig. 3"?**
 Because that is what a person reading aloud says. The hotkey rewrites
@@ -456,7 +458,7 @@ than silence for the `<`. Everything is a readable rule; set
 
 **How do I fix the pronunciation of a word?**
 Put it in `~/.config/natural-tts/lexicon.toml` with Kokoro's phonemes or a
-`words` replacement (examples in [Configuration](#configuration)) and run
+`words` replacement (examples in [Configuration](https://github.com/mahdi-shafiei/ubuntu-natural-tts#configuration)) and run
 `natural-tts apply`. The built-in list covers common species names,
 Latin phrases, gene and method names, and company names the engine
 misreads.
@@ -527,7 +529,7 @@ lines "HEK two ninety-three", and dosing abbreviations their written
 replacements ("twice daily", "by mouth"). Units use NIST's spoken names
 ("five kilopascals", "three hundred kelvins", "millimeters of mercury");
 `ħ` is "h bar". The conventions and their sources are listed in the
-[changelog](CHANGELOG.md); what no source settles is marked as a project
+[changelog](https://github.com/mahdi-shafiei/ubuntu-natural-tts/blob/main/CHANGELOG.md); what no source settles is marked as a project
 decision there.
 
 **What is the MathCAT helper?**
@@ -546,18 +548,21 @@ installed files. Settings in `~/.config/natural-tts` are kept.
 ## Development
 
 ```bash
-uv sync --python 3.12 --extra dev
+uv sync --locked --python 3.12 --extra dev
 uv run pre-commit install
-uv run pytest                      # unit tests with a coverage gate
-dbus-run-session -- uv run pytest -m integration   # real gsettings
+uv run pre-commit run --all-files                  # ruff, mypy, shellcheck, pytest + coverage gate
+uv run pytest                                      # unit tests with a coverage gate
+dbus-run-session -- uv run pytest -m integration --no-cov   # real gsettings
 ```
 
 The code is test-driven, strictly typed (mypy `--strict`) and formatted
 with ruff. All system access goes through small injectable interfaces, so
 the unit tests run without audio hardware, Kokoro or a desktop session.
 The spoken forms are pinned by golden files (`tests/reading/*.tsv`), one
-row per behaviour with its source. See [CONTRIBUTING.md](CONTRIBUTING.md)
-and the [changelog](CHANGELOG.md) for the history.
+row per behaviour with its source. See
+[CONTRIBUTING.md](https://github.com/mahdi-shafiei/ubuntu-natural-tts/blob/main/CONTRIBUTING.md)
+and the [changelog](https://github.com/mahdi-shafiei/ubuntu-natural-tts/blob/main/CHANGELOG.md)
+for the history.
 
 ## Credits
 
@@ -566,4 +571,4 @@ and the [changelog](CHANGELOG.md) for the history.
 - [MathCAT](https://github.com/NSoiffer/MathCAT) by Neil Soiffer (MIT)
 - [Speech Dispatcher](https://github.com/brailcom/speechd) (GPL-2.0-or-later)
 
-natural-tts itself is released under the [MIT license](LICENSE).
+natural-tts itself is released under the [MIT license](https://github.com/mahdi-shafiei/ubuntu-natural-tts/blob/main/LICENSE).
